@@ -173,5 +173,18 @@ set -e
 assert_eq "124" "$TIMEOUT_RC" "lazuli-app exits with 124 on timeout"
 assert_eq "no" "$([[ -f "${STATE_DIR}/pending.env" ]] && echo yes || echo no)" "pending.env removed after timeout"
 
+log_step "6. Testing styled profile helper scripts"
+if bash -n "${REPO_ROOT}/profiles/styled/bin/lazuli-status-pill"; then
+    TESTS_PASSED=$((TESTS_PASSED + 1))
+    printf '[PASS] Syntax OK: profiles/styled/bin/lazuli-status-pill\n'
+else
+    TESTS_FAILED=$((TESTS_FAILED + 1))
+    printf '[FAIL] Syntax error: profiles/styled/bin/lazuli-status-pill\n' >&2
+fi
+
+PILL_OUT="$("${REPO_ROOT}/profiles/styled/bin/lazuli-status-pill")"
+assert_contains "$PILL_OUT" "<txt>  CPU " "lazuli-status-pill outputs genmon <txt> CPU metric"
+assert_contains "$PILL_OUT" "<txtclick>xfce4-terminal" "lazuli-status-pill outputs genmon <txtclick> popup action"
+
 printf '\nTest summary: %d passed, %d failed.\n' "$TESTS_PASSED" "$TESTS_FAILED"
 [[ "$TESTS_FAILED" -eq 0 ]]

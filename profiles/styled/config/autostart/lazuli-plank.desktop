@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Plank Dock
+Comment=Left vertical transparent dock for Lazuli XFCE
+Exec=plank
+OnlyShowIn=XFCE;
+Terminal=false
+StartupNotify=false
+X-GNOME-Autostart-enabled=true

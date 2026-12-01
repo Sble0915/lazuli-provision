@@ -1,0 +1,22 @@
+# Lazuli styled profile: Catppuccin Mocha theme for bottom (btm)
+[flags]
+color = "catppuccin-mocha"
+group_processes = true
+tree = false
+process_memory_as_value = true
+
+[styles.cpu]
+all_entry_color = "#cba6f7"
+avg_entry_color = "#f38ba8"
+
+[styles.memory]
+ram_color = "#a6e3a1"
+swap_color = "#fab387"
+
+[styles.widgets]
+border_color = "#585b70"
+selected_border_color = "#cba6f7"
+widget_title_color = "#cdd6f4"
+text_color = "#cdd6f4"
+selected_text_color = "#1e1e2e"
+selected_bg_color = "#cba6f7"

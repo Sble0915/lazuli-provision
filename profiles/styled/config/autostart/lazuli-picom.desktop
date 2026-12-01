@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Picom Glass Compositor
+Comment=Lightweight xrender frosted-glass compositor for Lazuli XFCE
+Exec=picom --config /etc/lazuli/styled/picom.conf
+OnlyShowIn=XFCE;
+Terminal=false
+StartupNotify=false
+X-GNOME-Autostart-enabled=true

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Lazuli XFCE genmon status pill widget: outputs CPU % | RAM usage and triggers btop/btm popup.
+
+set -euo pipefail
+
+# Calculate instantaneous CPU utilization via /proc/stat delta (100ms) for accuracy without top overhead
+read_cpu_pct() {
+    local u1 n1 s1 i1 w1 q1 sq1 st1 u2 n2 s2 i2 w2 q2 sq2 st2
+    read -r _ u1 n1 s1 i1 w1 q1 sq1 st1 _ < /proc/stat
+    sleep 0.1
+    read -r _ u2 n2 s2 i2 w2 q2 sq2 st2 _ < /proc/stat
+
+    local idle1=$(( i1 + w1 ))
+    local idle2=$(( i2 + w2 ))
+    local total1=$(( u1 + n1 + s1 + i1 + w1 + q1 + sq1 + st1 ))
+    local total2=$(( u2 + n2 + s2 + i2 + w2 + q2 + sq2 + st2 ))
+
+    local diff_total=$(( total2 - total1 ))
+    local diff_idle=$(( idle2 - idle1 ))
+    if [[ "$diff_total" -le 0 ]]; then
+        printf '0'
+    else
+        printf '%d' $(( (100 * (diff_total - diff_idle)) / diff_total ))
+    fi
+}
+
+CPU="$(read_cpu_pct)"
+MEM="$(awk '/MemTotal:/ {t=$2} /MemAvailable:/ {a=$2} END {if (t>0) printf "%.1fG", (t-a)/1048576; else printf "0.0G"}' /proc/meminfo)"
+
+MONITOR_CMD="btop"
+if ! command -v btop >/dev/null 2>&1 && command -v btm >/dev/null 2>&1; then
+    MONITOR_CMD="btm"
+fi
+
+printf '<txt>  CPU %s%%  |  RAM %s  </txt>\n' "$CPU" "$MEM"
+printf '<txtclick>xfce4-terminal --title="System Monitor" --geometry=110x32 -e %s</txtclick>\n' "$MONITOR_CMD"
+printf '<tool>클릭하여 %s 상세 시스템 모니터 열기</tool>\n' "$MONITOR_CMD"

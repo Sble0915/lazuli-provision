@@ -1,0 +1,12 @@
+# Lazuli styled profile: Plank left vertical transparent dock defaults (dconf)
+[/net/launchpad/plank/docks/dock1]
+position='left'
+alignment='center'
+theme='Transparent'
+icon-size=36
+hide-mode='window-dodge'
+hide-delay=300
+zoom-enabled=true
+zoom-percent=135
+show-dock-item=false
+dock-items=['xfce4-terminal.dockitem', 'thunar.dockitem', 'lazuli-monitor.dockitem', 'xfce-settings-manager.dockitem']

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lazuli Styled Session Sync
+Comment=Applies Glass UI theme, wallpaper, and dock defaults on first styled XFCE login
+Exec=/usr/local/lib/lazuli/styled-user-sync.sh
+OnlyShowIn=XFCE;
+Terminal=false
+StartupNotify=false
+X-GNOME-Autostart-enabled=true

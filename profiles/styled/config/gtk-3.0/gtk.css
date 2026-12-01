@@ -1,0 +1,49 @@
+/* Lazuli styled profile: Frosted-glass top pill bar & menus (Catppuccin Mocha) */
+
+/* Make full top panel bar transparent */
+.xfce4-panel.background,
+.xfce4-panel.background .xfce4-panel {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Style panel widgets as floating frosted-glass pills */
+.xfce4-panel widget > box,
+.xfce4-panel button,
+#applicationsmenu-1,
+#tasklist-2,
+#genmon-4,
+#systray-5,
+#clock-6 {
+  background-color: rgba(24, 24, 37, 0.78);
+  color: #cdd6f4;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  margin: 3px 4px;
+  padding: 2px 10px;
+}
+
+.xfce4-panel button:hover,
+.xfce4-panel button:checked {
+  background-color: rgba(49, 50, 68, 0.88);
+  border-color: rgba(203, 166, 247, 0.35);
+}
+
+/* Keep invisible expanding spacer completely transparent */
+#separator-3 {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Popup menus, CSD dialogs, and popovers in frosted dark glass */
+menu,
+.csd decoration,
+popover {
+  background-color: rgba(24, 24, 37, 0.86);
+  color: #cdd6f4;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
