@@ -7,8 +7,8 @@
     <property name="EnableInputFeedbackSounds" type="bool" value="false"/>
   </property>
   <property name="Gtk" type="empty">
-    <property name="FontName" type="string" value="Noto Sans CJK KR 10"/>
-    <property name="MonospaceFontName" type="string" value="JetBrains Mono 10"/>
+    <property name="FontName" type="string" value="Noto Sans CJK KR 11"/>
+    <property name="MonospaceFontName" type="string" value="JetBrains Mono 11"/>
     <property name="CursorThemeName" type="string" value="Adwaita"/>
   </property>
 </channel>

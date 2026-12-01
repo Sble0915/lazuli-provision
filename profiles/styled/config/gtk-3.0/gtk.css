@@ -1,38 +1,57 @@
-/* Lazuli styled profile: Frosted-glass top pill bar & menus (Catppuccin Mocha) */
+/* Lazuli styled profile: Frosted-glass top pill bar & menus (Catppuccin Mocha)
+ * Targets top-level panel plugins directly to avoid nested double borders. */
 
-/* Make full top panel bar transparent */
 .xfce4-panel.background,
 .xfce4-panel.background .xfce4-panel {
   background-color: transparent;
   background-image: none;
-  border-color: transparent;
+  border: none;
   box-shadow: none;
+  font-size: 13px;
+  font-weight: 600;
 }
 
-/* Style panel widgets as floating frosted-glass pills */
-.xfce4-panel widget > box,
-.xfce4-panel button,
-#applicationsmenu-1,
-#tasklist-2,
+/* Top-level floating frosted-glass pills */
+#applicationsmenu-1 > button,
+#tasklist-2 button,
 #genmon-4,
 #systray-5,
 #clock-6 {
-  background-color: rgba(24, 24, 37, 0.78);
+  background-color: rgba(24, 24, 37, 0.80);
   color: #cdd6f4;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  margin: 3px 4px;
-  padding: 2px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin: 4px 5px;
+  padding: 2px 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
-.xfce4-panel button:hover,
-.xfce4-panel button:checked {
-  background-color: rgba(49, 50, 68, 0.88);
-  border-color: rgba(203, 166, 247, 0.35);
+/* Strip inner borders/backgrounds inside pills so no double-box artifacts appear */
+#genmon-4 box,
+#genmon-4 widget,
+#genmon-4 label,
+#systray-5 box,
+#systray-5 button,
+#clock-6 label {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  margin: 0;
+  padding: 0 2px;
+}
+
+#applicationsmenu-1 > button:hover,
+#tasklist-2 button:hover,
+#tasklist-2 button:checked,
+#genmon-4:hover,
+#clock-6:hover {
+  background-color: rgba(49, 50, 68, 0.90);
+  border-color: rgba(203, 166, 247, 0.45);
 }
 
 /* Keep invisible expanding spacer completely transparent */
-#separator-3 {
+#separator-3,
+#separator-3 * {
   background-color: transparent;
   border: none;
   box-shadow: none;
@@ -42,7 +61,7 @@
 menu,
 .csd decoration,
 popover {
-  background-color: rgba(24, 24, 37, 0.86);
+  background-color: rgba(24, 24, 37, 0.88);
   color: #cdd6f4;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.15);

@@ -2,8 +2,8 @@
 [/net/launchpad/plank/docks/dock1]
 position='left'
 alignment='center'
-theme='Transparent'
-icon-size=36
+theme='Lazuli-Glass'
+icon-size=48
 hide-mode='window-dodge'
 hide-delay=300
 zoom-enabled=true

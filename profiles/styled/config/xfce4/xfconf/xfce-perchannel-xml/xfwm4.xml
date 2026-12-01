@@ -4,7 +4,7 @@
   <property name="general" type="empty">
     <property name="use_compositing" type="bool" value="false"/>
     <property name="theme" type="string" value="Orchis-Dark-Compact"/>
-    <property name="title_font" type="string" value="Noto Sans CJK KR Bold 10"/>
+    <property name="title_font" type="string" value="Noto Sans CJK KR Bold 11"/>
     <property name="button_layout" type="string" value="O|HMC"/>
     <property name="workspace_count" type="int" value="2"/>
   </property>

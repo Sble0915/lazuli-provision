@@ -1,12 +1,12 @@
 [Configuration]
 BackgroundMode=TERMINAL_BACKGROUND_TRANSPARENT
-BackgroundDarkness=0.81
+BackgroundDarkness=0.78
 ColorForeground=#cdd6f4
 ColorBackground=#181825
 ColorCursor=#f5e0dc
 ColorPalette=#45475a;#f38ba8;#a6e3a1;#f9e2af;#89b4fa;#f5c2e7;#94e2d5;#bac2de;#585b70;#f38ba8;#a6e3a1;#f9e2af;#89b4fa;#f5c2e7;#94e2d5;#a6adc8
-FontName=JetBrains Mono 10
-MiscDefaultGeometry=105x30
+FontName=JetBrains Mono 11
+MiscDefaultGeometry=115x34
 MiscMenubarDefault=FALSE
 MiscToolbarDefault=FALSE
 MiscBordersDefault=TRUE
