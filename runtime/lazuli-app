@@ -271,11 +271,28 @@ cleanup_wait() {
 
 trap cleanup_wait INT TERM
 
+osc_encode() {
+    local input="$1"
+    # Minimal percent-encoding for OSC 777 field safety (semicolons, whitespace, control chars)
+    input="${input//%/%25}"
+    input="${input//;/%3B}"
+    input="${input// /%20}"
+    printf '%s' "$input"
+}
+
+emit_osc_signal() {
+    # Emit OSC 777 only on interactive TTY so non-TTY log redirections stay clean
+    if [[ -t 2 ]] || [[ "${LAZULI_FORCE_OSC:-0}" == "1" ]]; then
+        printf '\033]777;lazuli;%s\007' "$1" >&2
+    fi
+}
+
 HOST_HINT="$(hostname -f 2>/dev/null || hostname 2>/dev/null || echo '<server>')"
 printf '[lazuli-app] Reserved single-app session: %s\n' "$APP_CMD_DISPLAY" >&2
 printf '[lazuli-app] Connect via RDP within %ds (Ctrl+C to cancel).\n' "$TIMEOUT" >&2
 printf '[lazuli-app] Tunnel hint: ssh -L %s:127.0.0.1:%s %s@%s\n' \
     "$RDP_PORT" "$RDP_PORT" "${USER:-$(id -un)}" "$HOST_HINT" >&2
+emit_osc_signal "ready;id=${RESERVATION_ID};app=$(osc_encode "$APP_CMD_DISPLAY");port=${RDP_PORT}"
 
 # Phase 1: Wait for RDP login to claim the reservation (or timeout / cancel)
 while true; do
@@ -337,5 +354,6 @@ if ! [[ "$EXIT_CODE" =~ ^[0-9]+$ ]]; then
 fi
 
 rm -f "$STATUS_FILE" 2>/dev/null || true
+emit_osc_signal "closed;id=${RESERVATION_ID};code=${EXIT_CODE}"
 printf '[lazuli-app] Single-app session exited (code %s).\n' "$EXIT_CODE" >&2
 exit "$EXIT_CODE"
