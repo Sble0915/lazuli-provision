@@ -32,6 +32,7 @@ main() {
     restore_backup /etc/xrdp/startwm.sh
     restore_backup /etc/xdg/autostart/xfce4-screensaver.desktop
     restore_backup /etc/xdg/autostart/light-locker.desktop
+    restore_backup /etc/xdg/user-dirs.defaults
 
     rm -f "${LAZULI_BIN_DIR}/lazuli-app"
     rm -rf "${LAZULI_LIB_DIR}"

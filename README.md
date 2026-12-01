@@ -17,6 +17,7 @@ Ubuntu 26.04.1 LTS(클라우드 VM 및 물리 서버)를 위한 **SSH(CLI) + RDP
 * **보안 및 편의 기능**:
   * `xrdp`를 `127.0.0.1:3389`에만 바인딩하여 SSH 포트 포워딩 전용으로 동작합니다.
   * 화면 잠금/절전 비활성화, 한글 폰트(`fonts-noto-cjk`) 및 입력기(`fcitx5-hangul`), 클립보드 공유, PipeWire 오디오(`pipewire-module-xrdp`), Ubuntu 26.04 Polkit 팝업 억제가 자동 적용됩니다.
+  * 최초 RDP 접속 시 생성되는 기본 폴더(`Desktop`, `Documents`, `Downloads` 등)를 숨김 디렉터리(`~/.xdg/`) 아래로 배치하여 홈 디렉터리를 깔끔하게 유지합니다.
 
 ## 설치 및 프로비저닝
 

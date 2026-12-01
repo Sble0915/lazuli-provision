@@ -86,6 +86,11 @@ init_session_environment() {
     export SDL_IM_MODULE="${SDL_IM_MODULE:-fcitx}"
     export GLFW_IM_MODULE="${GLFW_IM_MODULE:-ibus}"
 
+    # Ensure hidden XDG user-dirs parent exists so Desktop/Documents stay out of $HOME
+    if [[ -n "${HOME:-}" && -d "$HOME" ]]; then
+        mkdir -p "${HOME}/.xdg" 2>/dev/null || true
+    fi
+
     # Ensure user has default fcitx5 hangul profile if none exists
     local fcitx_profile="${HOME}/.config/fcitx5/profile"
     local default_fcitx_profile="${LAZULI_ETC_DIR:-/etc/lazuli}/fcitx5/profile"

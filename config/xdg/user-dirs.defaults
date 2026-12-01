@@ -1,0 +1,10 @@
+# Lazuli XDG user directories configuration
+# Places default desktop folders under ~/.xdg/ to keep $HOME clean in CLI.
+DESKTOP=.xdg/Desktop
+DOWNLOAD=.xdg/Downloads
+TEMPLATES=.xdg/Templates
+PUBLICSHARE=.xdg/Public
+DOCUMENTS=.xdg/Documents
+MUSIC=.xdg/Music
+PICTURES=.xdg/Pictures
+VIDEOS=.xdg/Videos

@@ -90,6 +90,12 @@ for f in \
     fi
 done
 
+if grep -qx 'DESKTOP=.xdg/Desktop' /etc/xdg/user-dirs.defaults 2>/dev/null; then
+    check_pass "XDG user directories redirected under ~/.xdg/"
+else
+    check_fail "XDG user directories not configured under ~/.xdg/"
+fi
+
 # 6. Packages (PipeWire xrdp audio & Korean IME/fonts)
 for pkg in xfce4 xrdp xorgxrdp openbox pipewire-module-xrdp fonts-noto-cjk fcitx5-hangul; do
     if dpkg -s "$pkg" >/dev/null 2>&1; then

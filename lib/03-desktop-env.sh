@@ -31,6 +31,12 @@ configure_desktop_env() {
     install -m 0644 "${project_root}/config/openbox/lazuli-rc.xml" \
         "${LAZULI_ETC_DIR}/openbox-rc.xml"
 
+    # 3b. Redirect XDG user directories (Desktop, Documents, etc.) under ~/.xdg/
+    install -d -m 0755 /etc/xdg
+    backup_file /etc/xdg/user-dirs.defaults
+    install -m 0644 "${project_root}/config/xdg/user-dirs.defaults" \
+        /etc/xdg/user-dirs.defaults
+
     # 4. Generate Korean UTF-8 locale (without overriding default system CLI locale)
     if ! locale -a 2>/dev/null | grep -qiE '^ko_KR\.utf-?8$'; then
         if [[ -f /etc/locale.gen ]]; then
