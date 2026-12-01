@@ -24,7 +24,14 @@ Ubuntu 26.04.1 LTS(클라우드 VM 및 물리 서버)를 위한 **SSH(CLI) + RDP
 Ubuntu 26.04.1 LTS 서버에서 root 권한으로 실행합니다.
 
 ```bash
+# 기본 minimal 프로파일 (핵심 SSH/RDP 기능만 설치)
 sudo ./provision.sh
+
+# styled 프로파일 (minimal + 디자인/CLI·GUI 꾸미기 레이어)
+sudo ./provision.sh --profile styled
+
+# 이미 minimal이 설치된 서버에 꾸미기 레이어만 추가/업데이트
+sudo ./provision.sh --profile styled --profile-only
 ```
 
 설치 후 상태 검증:
@@ -36,7 +43,8 @@ sudo ./verify.sh
 설정을 원복하고 Lazuli 런타임을 제거하려면:
 
 ```bash
-sudo ./uninstall.sh
+sudo ./uninstall.sh                  # 전체 제거 및 원복
+sudo ./uninstall.sh --profile-only   # styled 꾸미기 레이어만 제거 (minimal 유지)
 ```
 
 ## 사용 방법

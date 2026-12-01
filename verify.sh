@@ -105,5 +105,19 @@ for pkg in xfce4 xrdp xorgxrdp openbox pipewire-module-xrdp fonts-noto-cjk fcitx
     fi
 done
 
-printf '\nVerification summary: %d passed, %d failed.\n' "$PASS_COUNT" "$FAIL_COUNT"
+# 7. Active profile verification (if non-minimal)
+ACTIVE_PROFILE="minimal"
+if [[ "${1:-}" == "--profile" && -n "${2:-}" ]]; then
+    ACTIVE_PROFILE="$2"
+elif [[ -r "${LAZULI_ETC_DIR}/profile" ]]; then
+    ACTIVE_PROFILE="$(cat "${LAZULI_ETC_DIR}/profile")"
+fi
+
+if [[ "$ACTIVE_PROFILE" != "minimal" && -f "${SCRIPT_DIR}/profiles/${ACTIVE_PROFILE}/profile.sh" ]]; then
+    # shellcheck source=/dev/null
+    source "${SCRIPT_DIR}/profiles/${ACTIVE_PROFILE}/profile.sh"
+    verify_profile "$SCRIPT_DIR"
+fi
+
+printf '\nVerification summary (profile=%s): %d passed, %d failed.\n' "$ACTIVE_PROFILE" "$PASS_COUNT" "$FAIL_COUNT"
 [[ "$FAIL_COUNT" -eq 0 ]]

@@ -24,7 +24,30 @@ restore_backup() {
 }
 
 main() {
+    local profile_only="false"
+    if [[ "${1:-}" == "--profile-only" ]]; then
+        profile_only="true"
+    fi
+
     require_root
+
+    local active_profile="minimal"
+    if [[ -r "${LAZULI_ETC_DIR}/profile" ]]; then
+        active_profile="$(cat "${LAZULI_ETC_DIR}/profile")"
+    fi
+
+    if [[ "$active_profile" != "minimal" && -f "${SCRIPT_DIR}/profiles/${active_profile}/profile.sh" ]]; then
+        # shellcheck source=/dev/null
+        source "${SCRIPT_DIR}/profiles/${active_profile}/profile.sh"
+        uninstall_profile "$SCRIPT_DIR"
+        printf 'minimal\n' > "${LAZULI_ETC_DIR}/profile" 2>/dev/null || true
+    fi
+
+    if [[ "$profile_only" == "true" ]]; then
+        log_info "Removed profile '${active_profile}' only; core minimal setup preserved."
+        return 0
+    fi
+
     log_step "Rolling back Lazuli configurations and removing runtime files"
 
     restore_backup /etc/xrdp/xrdp.ini
