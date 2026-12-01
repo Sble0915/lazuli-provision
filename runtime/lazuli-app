@@ -1,0 +1,341 @@
+#!/usr/bin/env bash
+# lazuli-app — Reserve a single GUI application for your next RDP login.
+#
+# Usage:
+#   lazuli-app [OPTIONS] [--] <command> [args...]
+#
+# Examples:
+#   lazuli-app firefox
+#   lazuli-app clion /path/to/project
+#   nohup lazuli-app xfce4-terminal > app.log 2>&1 &
+
+set -euo pipefail
+
+if [[ -r /etc/lazuli/defaults.env ]]; then
+    # shellcheck source=/dev/null
+    . /etc/lazuli/defaults.env
+fi
+
+DEFAULT_TIMEOUT="${LAZULI_RESERVE_TIMEOUT:-180}"
+RDP_PORT="${LAZULI_RDP_PORT:-3389}"
+
+lazuli_state_dir() {
+    local uid
+    uid="$(id -u)"
+    if [[ -n "${LAZULI_STATE_DIR:-}" ]]; then
+        printf '%s\n' "$LAZULI_STATE_DIR"
+    elif [[ -d "/run/user/${uid}" && -w "/run/user/${uid}" ]]; then
+        printf '/run/user/%s/lazuli\n' "$uid"
+    else
+        printf '/tmp/lazuli-%s\n' "$uid"
+    fi
+}
+
+usage() {
+    cat <<EOF
+Usage: lazuli-app [OPTIONS] [--] <command> [args...]
+
+Reserve a single GUI application to launch on your next RDP connection.
+If no RDP connection is made within the timeout (default: ${DEFAULT_TIMEOUT}s),
+or if cancelled (Ctrl+C or --cancel), the reservation is automatically removed.
+
+Options:
+  -t, --timeout <sec>   Reservation timeout in seconds (default: ${DEFAULT_TIMEOUT})
+  -s, --status          Show current reservation and active RDP session status
+  -c, --cancel          Cancel any pending single-app reservation
+  -f, --force-close     Terminate your existing xorgxrdp session(s) before reserving
+  -h, --help            Show this help message
+
+SSH Port Forwarding Example (run on your local machine):
+  ssh -L ${RDP_PORT}:127.0.0.1:${RDP_PORT} ${USER:-<user>}@<server-host>
+  Then connect your RDP client to: 127.0.0.1:${RDP_PORT}
+EOF
+}
+
+STATE_DIR="$(lazuli_state_dir)"
+PENDING_FILE="${STATE_DIR}/pending.env"
+
+ensure_state_dir() {
+    mkdir -p "$STATE_DIR"
+    chmod 0700 "$STATE_DIR" 2>/dev/null || true
+}
+
+find_user_xrdp_pids() {
+    pgrep -u "$(id -u)" -f 'Xorg.*xrdp' 2>/dev/null || true
+}
+
+show_status() {
+    ensure_state_dir
+    local xrdp_pids
+    xrdp_pids="$(find_user_xrdp_pids)"
+
+    if [[ -n "$xrdp_pids" ]]; then
+        printf 'Active xorgxrdp session PID(s): %s\n' "$(echo "$xrdp_pids" | tr '\n' ' ')"
+    else
+        printf 'Active xorgxrdp session: none\n'
+    fi
+
+    if [[ -f "$PENDING_FILE" ]]; then
+        # shellcheck source=/dev/null
+        source "$PENDING_FILE"
+        local now remaining
+        now="$(date +%s)"
+        remaining=$(( ${EXPIRES_AT:-0} - now ))
+        if [[ "$remaining" -gt 0 ]]; then
+            printf 'Pending reservation: %s (expires in %ds)\n' "${APP_CMD_DISPLAY:-unknown}" "$remaining"
+            printf 'Log file: %s\n' "${LOG_FILE:-unknown}"
+        else
+            printf 'Pending reservation: expired (cleaning up)\n'
+            rm -f "$PENDING_FILE"
+        fi
+    else
+        printf 'Pending reservation: none\n'
+    fi
+}
+
+cancel_reservation() {
+    ensure_state_dir
+    if [[ -f "$PENDING_FILE" ]]; then
+        # shellcheck source=/dev/null
+        source "$PENDING_FILE"
+        rm -f "$PENDING_FILE"
+        if [[ -n "${STATUS_FILE:-}" ]]; then
+            printf 'CANCELLED\n' > "$STATUS_FILE" 2>/dev/null || true
+        fi
+        printf 'Cancelled pending reservation (%s).\n' "${APP_CMD_DISPLAY:-unknown}"
+    else
+        printf 'No pending reservation to cancel.\n'
+    fi
+}
+
+force_close_existing_rdp() {
+    local pids
+    pids="$(find_user_xrdp_pids)"
+    if [[ -z "$pids" ]]; then
+        return 0
+    fi
+    printf 'Terminating existing xorgxrdp session(s): %s\n' "$(echo "$pids" | tr '\n' ' ')"
+    # shellcheck disable=SC2086
+    kill -TERM $pids 2>/dev/null || true
+    sleep 1
+    pids="$(find_user_xrdp_pids)"
+    if [[ -n "$pids" ]]; then
+        # shellcheck disable=SC2086
+        kill -KILL $pids 2>/dev/null || true
+    fi
+}
+
+TIMEOUT="$DEFAULT_TIMEOUT"
+FORCE_CLOSE=0
+ACTION="reserve"
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -t|--timeout)
+            if [[ $# -lt 2 ]] || ! [[ "$2" =~ ^[0-9]+$ ]] || [[ "$2" -le 0 ]]; then
+                printf 'Error: --timeout requires a positive integer.\n' >&2
+                exit 2
+            fi
+            TIMEOUT="$2"
+            shift 2
+            ;;
+        -s|--status)
+            ACTION="status"
+            shift
+            ;;
+        -c|--cancel)
+            ACTION="cancel"
+            shift
+            ;;
+        -f|--force-close)
+            FORCE_CLOSE=1
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --)
+            shift
+            break
+            ;;
+        -*)
+            printf 'Error: Unknown option: %s\n' "$1" >&2
+            usage >&2
+            exit 2
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+case "$ACTION" in
+    status)
+        show_status
+        exit 0
+        ;;
+    cancel)
+        cancel_reservation
+        exit 0
+        ;;
+esac
+
+if [[ $# -eq 0 ]]; then
+    printf 'Error: No application command specified.\n\n' >&2
+    usage >&2
+    exit 2
+fi
+
+# Verify the requested command exists before creating a reservation
+if ! command -v "$1" >/dev/null 2>&1; then
+    printf 'Error: Command not found: %s\n' "$1" >&2
+    exit 127
+fi
+
+ensure_state_dir
+
+# Warn or close if user already has an active/disconnected xorgxrdp session (Policy=Default)
+if [[ -n "$(find_user_xrdp_pids)" ]]; then
+    if [[ "$FORCE_CLOSE" -eq 1 ]]; then
+        force_close_existing_rdp
+    else
+        printf 'Warning: You already have an active or disconnected RDP session.\n' >&2
+        printf 'With Policy=Default, reconnecting via RDP will rejoin that existing session instead of launching a new single-app session.\n' >&2
+        printf 'Log out of your existing RDP session first, or re-run with --force-close.\n' >&2
+        exit 1
+    fi
+fi
+
+# Safely serialize command and arguments for eval in session runner
+APP_CMD_SERIALIZED=""
+for arg in "$@"; do
+    APP_CMD_SERIALIZED+="$(printf '%q ' "$arg")"
+done
+APP_CMD_SERIALIZED="${APP_CMD_SERIALIZED% }"
+APP_CMD_DISPLAY="$*"
+
+RESERVATION_ID="$(date +%s)-$$-${RANDOM}"
+NOW_TS="$(date +%s)"
+EXPIRES_AT=$(( NOW_TS + TIMEOUT ))
+LOG_FILE="${STATE_DIR}/app-${RESERVATION_ID}.log"
+STATUS_FILE="${STATE_DIR}/status-${RESERVATION_ID}"
+APP_CWD="$(pwd)"
+
+: > "$LOG_FILE"
+chmod 0600 "$LOG_FILE"
+printf 'PENDING\n' > "$STATUS_FILE"
+chmod 0600 "$STATUS_FILE"
+
+TMP_PENDING="${STATE_DIR}/pending.env.tmp.$$"
+{
+    printf 'RESERVATION_ID=%q\n' "$RESERVATION_ID"
+    printf 'APP_CMD_SERIALIZED=%q\n' "$APP_CMD_SERIALIZED"
+    printf 'APP_CMD_DISPLAY=%q\n' "$APP_CMD_DISPLAY"
+    printf 'APP_CWD=%q\n' "$APP_CWD"
+    printf 'EXPIRES_AT=%q\n' "$EXPIRES_AT"
+    printf 'LOG_FILE=%q\n' "$LOG_FILE"
+    printf 'STATUS_FILE=%q\n' "$STATUS_FILE"
+} > "$TMP_PENDING"
+chmod 0600 "$TMP_PENDING"
+mv -f "$TMP_PENDING" "$PENDING_FILE"
+
+STATE="WAITING"
+LOG_OFFSET=0
+
+stream_new_log_bytes() {
+    [[ -f "$LOG_FILE" ]] || return 0
+    local current_size delta
+    current_size="$(wc -c < "$LOG_FILE" 2>/dev/null || echo 0)"
+    if [[ "$current_size" -gt "$LOG_OFFSET" ]]; then
+        delta=$(( current_size - LOG_OFFSET ))
+        tail -c "+$((LOG_OFFSET + 1))" "$LOG_FILE" 2>/dev/null | head -c "$delta" || true
+        LOG_OFFSET="$current_size"
+    fi
+}
+
+cleanup_wait() {
+    if [[ "$STATE" == "WAITING" ]]; then
+        if [[ -f "$PENDING_FILE" ]] && grep -q "RESERVATION_ID=${RESERVATION_ID}" "$PENDING_FILE" 2>/dev/null; then
+            rm -f "$PENDING_FILE"
+        fi
+        printf 'CANCELLED\n' > "$STATUS_FILE" 2>/dev/null || true
+        printf '\n[lazuli-app] Reservation cancelled.\n' >&2
+        exit 130
+    elif [[ "$STATE" == "RUNNING" ]]; then
+        printf '\n[lazuli-app] Detached from log stream. GUI app continues running in RDP session.\n' >&2
+        printf '[lazuli-app] Log file: %s\n' "$LOG_FILE" >&2
+        exit 0
+    fi
+}
+
+trap cleanup_wait INT TERM
+
+HOST_HINT="$(hostname -f 2>/dev/null || hostname 2>/dev/null || echo '<server>')"
+printf '[lazuli-app] Reserved single-app session: %s\n' "$APP_CMD_DISPLAY" >&2
+printf '[lazuli-app] Connect via RDP within %ds (Ctrl+C to cancel).\n' "$TIMEOUT" >&2
+printf '[lazuli-app] Tunnel hint: ssh -L %s:127.0.0.1:%s %s@%s\n' \
+    "$RDP_PORT" "$RDP_PORT" "${USER:-$(id -un)}" "$HOST_HINT" >&2
+
+# Phase 1: Wait for RDP login to claim the reservation (or timeout / cancel)
+while true; do
+    status_line="$(cat "$STATUS_FILE" 2>/dev/null || echo '')"
+    case "$status_line" in
+        RUNNING:*)
+            STATE="RUNNING"
+            printf '[lazuli-app] RDP session connected. Streaming application output...\n' >&2
+            break
+            ;;
+        DONE:*)
+            STATE="DONE"
+            break
+            ;;
+        CANCELLED)
+            printf '[lazuli-app] Reservation was cancelled externally.\n' >&2
+            rm -f "$STATUS_FILE" 2>/dev/null || true
+            exit 130
+            ;;
+        EXPIRED)
+            printf '[lazuli-app] Reservation expired.\n' >&2
+            rm -f "$STATUS_FILE" 2>/dev/null || true
+            exit 124
+            ;;
+    esac
+
+    if [[ "$(date +%s)" -ge "$EXPIRES_AT" ]]; then
+        if [[ -f "$PENDING_FILE" ]] && grep -q "RESERVATION_ID=${RESERVATION_ID}" "$PENDING_FILE" 2>/dev/null; then
+            rm -f "$PENDING_FILE"
+        fi
+        printf 'EXPIRED\n' > "$STATUS_FILE" 2>/dev/null || true
+        rm -f "$STATUS_FILE" 2>/dev/null || true
+        printf '[lazuli-app] Timed out after %ds waiting for RDP connection. Reservation cancelled.\n' "$TIMEOUT" >&2
+        exit 124
+    fi
+
+    sleep 0.2
+done
+
+# Phase 2: Stream stdout/stderr from the running app until the RDP app session ends
+if [[ "$STATE" == "RUNNING" ]]; then
+    while true; do
+        stream_new_log_bytes
+        status_line="$(cat "$STATUS_FILE" 2>/dev/null || echo '')"
+        if [[ "$status_line" == DONE:* ]]; then
+            break
+        fi
+        sleep 0.15
+    done
+fi
+
+# Flush any remaining log bytes written just before session exit
+stream_new_log_bytes
+
+status_line="$(cat "$STATUS_FILE" 2>/dev/null || echo 'DONE:0')"
+EXIT_CODE="${status_line#DONE:}"
+if ! [[ "$EXIT_CODE" =~ ^[0-9]+$ ]]; then
+    EXIT_CODE=0
+fi
+
+rm -f "$STATUS_FILE" 2>/dev/null || true
+printf '[lazuli-app] Single-app session exited (code %s).\n' "$EXIT_CODE" >&2
+exit "$EXIT_CODE"
