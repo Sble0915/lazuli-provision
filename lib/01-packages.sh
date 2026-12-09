@@ -7,6 +7,10 @@ install_packages() {
     log_step "Installing packages (XFCE4, xrdp, xorgxrdp, Openbox, PipeWire, Korean fonts/IME)"
 
     export DEBIAN_FRONTEND=noninteractive
+    # Ensure Ubuntu universe repository is enabled (required for xrdp, xfce4, openbox, pipewire-module-xrdp on 24.04/26.04 minimal images)
+    if command -v add-apt-repository >/dev/null 2>&1; then
+        add-apt-repository -y universe >/dev/null 2>&1 || true
+    fi
     apt-get update -y
 
     local core_packages=(

@@ -9,7 +9,7 @@ configure_desktop_env() {
 
     log_step "Configuring desktop environment (Polkit, power management, Korean IME, Openbox)"
 
-    # 1. Polkit JS rules for Ubuntu 26.04
+    # 1. Polkit JS rules for Ubuntu 24.04 / 26.04 LTS (polkitd >= 124)
     install -d -m 0755 /etc/polkit-1/rules.d
     install -m 0644 "${project_root}/config/polkit/45-lazuli-xrdp.rules" \
         /etc/polkit-1/rules.d/45-lazuli-xrdp.rules

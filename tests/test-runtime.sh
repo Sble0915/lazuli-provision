@@ -186,5 +186,47 @@ PILL_OUT="$("${REPO_ROOT}/profiles/styled/bin/lazuli-status-pill")"
 assert_contains "$PILL_OUT" "<txt>  CPU " "lazuli-status-pill outputs genmon <txt> CPU metric"
 assert_contains "$PILL_OUT" "<txtclick>xfce4-terminal" "lazuli-status-pill outputs genmon <txtclick> popup action"
 
+log_step "7. Testing OS version detection (Ubuntu 24.04 & 26.04 LTS)"
+# shellcheck source=../config/defaults.env
+source "${REPO_ROOT}/config/defaults.env"
+# shellcheck source=../lib/os-check.sh
+source "${REPO_ROOT}/lib/os-check.sh"
+
+OS_REL_24="${TMP_ROOT}/os-release-24.04"
+cat <<'EOF' > "$OS_REL_24"
+ID=ubuntu
+VERSION_ID="24.04"
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+EOF
+
+OS_REL_26="${TMP_ROOT}/os-release-26.04"
+cat <<'EOF' > "$OS_REL_26"
+ID=ubuntu
+VERSION_ID="26.04"
+PRETTY_NAME="Ubuntu 26.04.1 LTS"
+EOF
+
+OS_REL_22="${TMP_ROOT}/os-release-22.04"
+cat <<'EOF' > "$OS_REL_22"
+ID=ubuntu
+VERSION_ID="22.04"
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+EOF
+
+LAZULI_OS_RELEASE_FILE="$OS_REL_24" check_target_os false >/dev/null 2>&1
+assert_eq "ubuntu-24.04" "${LAZULI_OS_ADAPTER:-}" "check_target_os accepts Ubuntu 24.04 LTS"
+
+LAZULI_OS_RELEASE_FILE="$OS_REL_26" check_target_os false >/dev/null 2>&1
+assert_eq "ubuntu-26.04" "${LAZULI_OS_ADAPTER:-}" "check_target_os accepts Ubuntu 26.04 LTS"
+
+set +e
+LAZULI_OS_RELEASE_FILE="$OS_REL_22" check_target_os false >/dev/null 2>&1
+UNSUPPORTED_RC=$?
+set -e
+assert_eq "1" "$UNSUPPORTED_RC" "check_target_os rejects unsupported Ubuntu 22.04 without --force"
+
+LAZULI_OS_RELEASE_FILE="$OS_REL_22" check_target_os true >/dev/null 2>&1
+assert_eq "0" "$?" "check_target_os allows unsupported OS with --force"
+
 printf '\nTest summary: %d passed, %d failed.\n' "$TESTS_PASSED" "$TESTS_FAILED"
 [[ "$TESTS_FAILED" -eq 0 ]]

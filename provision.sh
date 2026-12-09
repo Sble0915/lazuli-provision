@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Lazuli — Ubuntu 26.04.1 LTS SSH(CLI) + RDP(Single-App / XFCE) Provisioning Script
-# Usage: sudo ./provision.sh [--force]
+# Lazuli — Ubuntu 24.04 / 26.04 LTS SSH(CLI) + RDP(Single-App / XFCE) Provisioning Script
+# Usage: sudo ./provision.sh [--profile minimal|styled] [--force]
 
 set -euo pipefail
 
@@ -33,7 +33,7 @@ Usage: sudo ./provision.sh [OPTIONS]
 Options:
   --profile <name>  Select provisioning profile: minimal (default) or styled
   --profile-only    Apply only the selected profile layer (skip core minimal steps)
-  --force           Bypass Ubuntu 26.04 OS version check
+  --force           Bypass Ubuntu 24.04 / 26.04 LTS OS version check
   --skip-packages   Skip apt package installation (re-apply configs and runtime only)
   -h, --help        Show this help message
 EOF

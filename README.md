@@ -1,6 +1,6 @@
 # Lazuli
 
-Ubuntu 26.04.1 LTS(클라우드 VM 및 물리 서버)를 위한 **SSH(CLI) + RDP(단일 앱 / XFCE4 데스크톱)** 프로비저닝 프로젝트입니다.
+Ubuntu **24.04 LTS / 26.04 LTS**(클라우드 VM 및 물리 서버)를 위한 **SSH(CLI) + RDP(단일 앱 / XFCE4 데스크톱)** 프로비저닝 프로젝트입니다.
 
 ## 주요 기능
 
@@ -16,12 +16,12 @@ Ubuntu 26.04.1 LTS(클라우드 VM 및 물리 서버)를 위한 **SSH(CLI) + RDP
   * 각 RDP 세션은 독립된 `systemd` user scope(`cgroup`) + `dbus-run-session`에서 실행되어, RDP 세션이 종료되어도 SSH CLI에서 실행 중인 프로세스에 영향을 주지 않습니다.
 * **보안 및 편의 기능**:
   * `xrdp`를 `127.0.0.1:3389`에만 바인딩하여 SSH 포트 포워딩 전용으로 동작합니다.
-  * 화면 잠금/절전 비활성화, 한글 폰트(`fonts-noto-cjk`) 및 입력기(`fcitx5-hangul`), 클립보드 공유, PipeWire 오디오(`pipewire-module-xrdp`), Ubuntu 26.04 Polkit 팝업 억제가 자동 적용됩니다.
+  * 화면 잠금/절전 비활성화, 한글 폰트(`fonts-noto-cjk`) 및 입력기(`fcitx5-hangul`), 클립보드 공유, PipeWire 오디오(`pipewire-module-xrdp`), Ubuntu 24.04/26.04 Polkit 팝업 억제가 자동 적용됩니다.
   * 최초 RDP 접속 시 생성되는 기본 폴더(`Desktop`, `Documents`, `Downloads` 등)를 숨김 디렉터리(`~/.xdg/`) 아래로 배치하여 홈 디렉터리를 깔끔하게 유지합니다.
 
 ## 설치 및 프로비저닝
 
-Ubuntu 26.04.1 LTS 서버에서 root 권한으로 실행합니다.
+Ubuntu 24.04 LTS 또는 26.04 LTS 서버에서 root 권한으로 실행합니다.
 
 ```bash
 # 기본 minimal 프로파일 (핵심 SSH/RDP 기능만 설치)
