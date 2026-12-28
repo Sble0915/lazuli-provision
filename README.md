@@ -5,12 +5,13 @@
 **Ubuntu 24.04 LTS / 26.04 LTS** 서버를 위한  
 **SSH(CLI) + RDP(단일 앱 · XFCE4 데스크톱)** 원클릭 프로비저닝 도구
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-cba6f7.svg?style=flat-square)](./LICENSE)
 [![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20LTS%20%7C%2026.04%20LTS-E95420.svg?style=flat-square&logo=ubuntu&logoColor=white)](#설치-및-프로비저닝)
 [![Desktop](https://img.shields.io/badge/RDP-xrdp%20%C2%B7%20XFCE4%20%C2%B7%20Openbox-89b4fa.svg?style=flat-square)](#주요-기능)
 [![Client](https://img.shields.io/badge/Companion%20App-Lazuli%20Client-cba6f7.svg?style=flat-square)](https://github.com/Sble0915/lazuli-client)
 [![Profile](https://img.shields.io/badge/Profiles-minimal%20%7C%20styled-a6e3a1.svg?style=flat-square)](#프로파일-구성-minimal--styled)
 
-[주요 기능](#주요-기능) · [프로파일 구성](#프로파일-구성-minimal--styled) · [설치 및 프로비저닝](#설치-및-프로비저닝) · [사용 방법](#사용-방법) · [Lazuli Client 연동](#lazuli-client-연동) · [프로젝트 구조](#프로젝트-구조)
+[주요 기능](#주요-기능) · [프로파일 구성](#프로파일-구성-minimal--styled) · [설치 및 프로비저닝](#설치-및-프로비저닝) · [사용 방법](#사용-방법) · [Lazuli Client 연동](#lazuli-client-연동) · [라이선스](#라이선스)
 
 </div>
 
@@ -171,3 +172,10 @@ lazuli-provision/
 - **Linux 계정 비밀번호 필요**: SSH 키 로그인만 설정된 클라우드 VM 계정은 `xrdp` 로그인을 위해 `sudo passwd <사용자>`로 비밀번호를 설정해야 합니다.
 - **Snap 앱 주의**: Ubuntu 기본 Snap 패키지(Firefox, Chromium 등)는 `xrdp` 환경에서 cgroup/권한 충돌로 실행이 지연되거나 실패할 수 있습니다. 필요 시 공식 `.deb` 저장소나 PPA 버전 설치를 권장합니다.
 - **동일 계정 동시 세션**: 네트워크 끊김 시 5분 재접속을 보장하기 위해 `Policy=Default`를 사용하므로, 동일 계정은 동시에 1개의 RDP 세션을 유지합니다(다중 사용자는 각 계정별로 독립 세션 동시 사용 가능).
+
+---
+
+## 라이선스
+
+이 프로젝트는 **[MIT License](./LICENSE)** 하에 배포됩니다.  
+Copyright © 2026 Sble0915.
